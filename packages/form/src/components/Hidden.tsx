@@ -15,16 +15,19 @@ type HiddenProps = InputProps & {
 const Hidden = forwardRef<HTMLInputElement, HiddenProps>(
   ({ name, value, ...rest }, ref) => {
     const { getInputProps, error } = useField(name);
+    const inputProps = getInputProps({
+      id: name,
+      ...rest,
+    });
+    // Remove defaultValue if value is provided to avoid controlled/uncontrolled warning
+    const { defaultValue, ...finalProps } = inputProps;
 
     return (
       <FormControl isInvalid={!!error}>
         <InputBase
           ref={ref}
-          {...getInputProps({
-            id: name,
-            ...rest,
-          })}
-          value={value}
+          {...finalProps}
+          {...(value !== undefined && { value })}
           type="hidden"
         />
         {error && <FormErrorMessage>{error}</FormErrorMessage>}
